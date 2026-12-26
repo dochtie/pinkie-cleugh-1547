@@ -6,12 +6,16 @@ You are the agent building the Pinkie Cleugh simulation. The owner's verdict on 
 
 **Do not polish the current renderer.** More detail, textures, tints or panels on top of it will not fix it. Replace the map, crowd and motion code.
 
+## The one test that matters
+
+**Is it stunning?** Beauty beats headcount, simulation accuracy and technical cleverness. There is no need to draw all 40,000 people. Draw as many as make the most beautiful picture and no more. When any instruction here about technique gets in the way of a better picture, choose the better picture and say so. Only the facts and honesty rules are fixed.
+
 ## What is wrong now (measured at commit 465ae6a)
 
 | Finding | Evidence |
 |---|---|
 | **It is a slideshow.** Only Step 7 has animated soldiers. | Steps 3, 5, 8 and 9: 0% of canvas pixels visibly changed over 3 seconds. `renderStepStill` draws every other step. Armies teleport between steps while the camera glides for 0.85 s. |
-| **The narrator says something false.** `n05`: "Every figure you can see is one person. Forty thousand of them." | Step 3 draws at most about 2,700 body and head shapes. `drawTroopBlock` caps a 600-man block at 9 × 22 figures. |
+| **The narrator says something false.** `n05`: "Every figure you can see is one person. Forty thousand of them." | Step 3 draws at most about 2,700 body and head shapes. `drawTroopBlock` caps a 600-man block at 9 × 22 figures. **Fix: leave `n05` out of the film.** Do not chase the number. |
 | **Labels do the work the picture should do.** | "65 ships": 28 drawn. "15 guns on the high ground": 5 drawn. "The storm of shot": no shot, no smoke, no arrows. "They fly!": still dots. |
 | **The ending has no ending.** | All 8,200 lights are there on the first frame. The brief asks for them one by one, then a quiet hold, then modern lines drawing themselves in. |
 | **Most of the sound is unused.** | 4 of 5 music tracks and 11 of 13 effects are never played. Play stops at the end of each step. |
@@ -23,9 +27,9 @@ You are the agent building the Pinkie Cleugh simulation. The owner's verdict on 
 
 ## The idea
 
-**One sheet of paper, 40,000 people, one day, one unbroken shot.**
+**One sheet of paper, two armies, one day, one unbroken shot.**
 
-Everything is ink and pigment on a single huge drawing. Every person is one mark of ink. The same marks camp, march, close up, charge, run and fall. At dusk, 8,200 marks stop, and each becomes a light **in the place where that mark stopped**. The viewer has been watching those people all along. That is the emotional point, and every technical choice below serves it.
+Everything is ink and pigment on a single huge drawing. Every figure is a mark of ink, and the same figures camp, march, close up, charge, run and fall. At dusk, the lights rise **in the places where running figures stopped**. The viewer has been watching those people all along. That is the emotional point, and every technical choice below serves it.
 
 ### Look at real things first
 Before writing code, study these and write ten lines in `docs/look.md` on what you will take from them (line weight, how crowds are massed, how smoke is drawn, what is left empty):
@@ -43,7 +47,7 @@ Take the drawing language. Do not copy the images into the page. If you cannot o
 - **Pigment behaves like pigment.** Washes pool darker at their edges, granulate in the paper tooth, and miss the line slightly.
 
 ### Colour and light script
-Light is continuous, never a cut or a flat overlay. Compute it from a height field: sun direction gives hillshade on the land and a cast shadow for every person.
+Light is continuous, never a cut or a flat overlay. Compute it from a height field: sun direction gives hillshade on the land and a cast shadow for every figure.
 
 | Time | Light |
 |---|---|
@@ -65,15 +69,16 @@ Write `state(T)`, a pure function of film time `T`. Steps are bookmarks on `T`. 
 Next and Back should **play the transition** over 2–4 seconds. Jumping on the timeline may cut.
 
 ### 2. WebGL2, still flat and top-down
-Canvas 2D paths cannot draw this many people at speed. Use raw WebGL2 with instanced quads: no libraries, no 3D camera, no external requests. Keep a still-image fallback if WebGL2 is missing.
+The light, smoke, water and moving crowds need shaders to look good and stay smooth. Use raw WebGL2 with instanced quads: no libraries, no 3D camera, no external requests. Keep a still-image fallback if WebGL2 is missing.
 - Build textures in code or from data URIs. Images loaded from `file://` taint and fail, and the page must open by double-click.
-- One instance per person: block id, slot in block, seed, type. The data holds 38,560 people plus the fled counts; draw them all.
-- The vertex shader gets each block's path from a small data texture and works out the person's position. JavaScript should not loop over 40,000 people per frame.
-- Cap device pixel ratio at 2. Render smoke at half resolution. Target 60 fps on a laptop and 30+ on a mid-range phone; if slow, cut smoke layers before people.
+- **Roughly 5,000 to 10,000 figures in all is plenty.** Treat that as a guide and settle it by eye. Spend the saving on better figures, shadows, light and smoke. Share figures between groups in proportion to the people in the data, so relative sizes stay honest.
+- One instance per figure: block id, slot in block, seed, type.
+- The vertex shader gets each block's path from a small data texture and works out the figure's position.
+- Cap device pixel ratio at 2. Render smoke at half resolution. Target 60 fps on a laptop and 30+ on a mid-range phone; if slow, simplify whatever the eye misses least.
 
 ### 3. People at every scale
-At the opening camera (7,700 m wide) a person is well under a pixel. At 300 m wide they are several pixels. So:
-- **Far:** each person is a tiny ink speck. Density makes the mass; add a slight ragged edge, banners, and one long shared shadow. It should look like a stain that moves.
+**Draw figures larger than life**, as old battle drawings do, so they read as people as early as possible. A true-scale person is under a pixel at the opening camera (7,700 m wide). A mass of a few hundred well-drawn figures reads as a great army; a haze of dots does not.
+- **Far:** each figure is a small ink stroke, with a painted wash under the block to give it weight. Density makes the mass; add a slight ragged edge, banners, and one long shared shadow. It should look like a stain that moves.
 - **Middle:** a stroke for the body and one for the weapon. Pikes make the texture.
 - **Near (under about 500 m wide):** readable top-down figures: shoulders, bonnet or helmet, weapon, shadow. Make 6–8 variants per type.
 - Fade between levels over a zoom range. No popping.
@@ -97,11 +102,11 @@ At the opening camera (7,700 m wide) a person is well under a pixel. At 300 m wi
 
 ## The film
 
-The music lengths already give you the structure. Total about 6 min 45 s. The voice fills only 4 min 49 s, so **about two minutes have no words. Protect that silence**; it is where the beauty is.
+The music lengths already give you the structure. Total about 6 min 45 s. Without `n05` the voice fills only 4 min 40 s, so **about two minutes have no words. Protect that silence**; it is where the beauty is.
 
 | Music | Steps | Voice / music |
 |---|---|---|
-| m1 | 1–3 | 68 s / 88 s |
+| m1 | 1–3 | 59 s / 88 s |
 | m2 | 4–6 | 69 s / 88 s |
 | m3 | 7–8 | 68 s / 96 s |
 | m4 | 9–10 | 60 s / 82 s |
@@ -112,14 +117,14 @@ Play runs the whole film through without stopping between steps.
 **Shots.** The camera always has a reason to move, and moves slowly.
 1. **Dawn.** Blank paper. The coastline is drawn by an unseen pen; pigment bleeds in; the sun lifts and shadows stretch. Title set huge on the ground, then gone. No armies.
 2. **The wedding.** Stay on the map. Two small ink crowns, one in Scotland and one in England, and a line between them that is drawn, then breaks. As it breaks, ships appear from the edge.
-3. **Two armies.** Drift over the fleet to the English camp. On "Every figure you can see is one person", push in until individual people are visible and stirring, then pull back until 40,000 are in frame. **This is the first gasp.** Make the sentence true.
+3. **Two armies.** Drift over the fleet to the English camp. Skip `n05`. In the quiet it leaves, push in until single figures are visible and stirring in long dawn shadows, then pull back until both armies fill the land. **This is the first gasp.** "How do we know?" says that each drawn figure stands for several people.
 4. **Across the Esk.** Tents fold in a wave. The mass pours over the river. Track with it, a little too slow to keep up.
 5. **The galley.** Low over the sea. Flash, a beat, splash and earth. The Highland archers burst apart like startled birds.
 6. **Race for the hill.** Both armies and the empty summit in one frame. The gap closes.
 7. **The hedgehog.** Push in tight. Silence. Pikes come down in a ripple, front rank first. Ground shakes. Horses fill the frame edge. Impact, stall in the ditch, chaos round the banner, then break. Play it **once** on the clock, not as a 16-second loop.
 8. **The storm of shot.** Pull back as guns open one after another along the hill. Smoke closes over everything.
 9. **"They fly!"** Through a gap in the smoke, one corner of a block comes loose. Then all of it. Rise high and hold while the land empties. End on the dropped pikes.
-10. **Black Saturday.** Movement stops. Blue dusk. One light. Several seconds. Another. Then faster, until all 8,200 are lit, each where a running figure stopped. Then **hold at least 8 seconds with no voice, text or camera move.**
+10. **Black Saturday.** Movement stops. Blue dusk. One light. Several seconds. Another. Then faster, until all 8,200 are lit, gathered where the running figures stopped. There are more lights than figures, and that is right: each light is one person. Then **hold at least 8 seconds with no voice, text or camera move.**
 11. **Today.** Railway, then A1, then streets draw themselves as clean lines **over the lights, which stay lit**. Daylight comes up. The lights fade last. "But you do."
 
 No blood or wounds: a figure slows, stops, fades. The number 8,200 and every light's position stay labelled as our choice.
@@ -183,7 +188,7 @@ Use only the supplied files, as `AUDIO.md` says.
 Do not start a stage until the last one passes. Commit each stage with screenshots.
 
 1. **One still frame.** Step 3, both armies, dawn. Include the finished interface as it would look in that frame: day line, one huge title on the ground, the lettered controls. Make it extraordinary before anything moves. **Stop and show the owner this frame, a 300 m close-up, the same frame with "How do we know?" pressed, and a phone version. Wait for a yes.**
-2. **40,000 people moving** from Step 3 to Step 4 on the one clock, scrubbed both ways by dragging the day line, with frame rate reported.
+2. **Both armies moving** from Step 3 to Step 4 on the one clock, scrubbed both ways by dragging the day line, with frame rate reported.
 3. **The rout**, then **the lights** (Steps 9–10). These carry the piece, so build them while there is time to do them well. **Show the owner a recording.**
 4. The hedgehog and the storm of shot.
 5. Steps 1, 2, 5, 6 and 11, and full-length playback with sound.
@@ -205,7 +210,7 @@ Look at rendered pictures, never just code. At each gate, capture frames every 5
 
 **Automatic checks**
 - Every playing step: visible pixel change across any 3 seconds, except the hold in Step 10.
-- People drawn equals people in the data. Ships 65, guns 15 in Step 8, lights 8,200.
+- No words, spoken or written, claim more than is drawn. Ships 65, guns 15 in Step 8, lights 8,200. `n05` is not played, and "How do we know?" explains that one figure stands for several people.
 - `state(T)` gives the same picture when reached by playing, scrubbing back or jumping.
 - No console errors and no external requests; opens from `file://` as well as from GitHub Pages.
 - Every quote and number matches `SIMULATION_BRIEF.md`.
