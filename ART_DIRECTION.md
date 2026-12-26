@@ -110,7 +110,7 @@ The music lengths already give you the structure. Total about 6 min 45 s. The vo
 Play runs the whole film through without stopping between steps.
 
 **Shots.** The camera always has a reason to move, and moves slowly.
-1. **Dawn.** Blank paper. The coastline is drawn by an unseen pen; pigment bleeds in; the sun lifts and shadows stretch. Title set large, straight on the paper, then gone. No armies.
+1. **Dawn.** Blank paper. The coastline is drawn by an unseen pen; pigment bleeds in; the sun lifts and shadows stretch. Title set huge on the ground, then gone. No armies.
 2. **The wedding.** Stay on the map. Two small ink crowns, one in Scotland and one in England, and a line between them that is drawn, then breaks. As it breaks, ships appear from the edge.
 3. **Two armies.** Drift over the fleet to the English camp. On "Every figure you can see is one person", push in until individual people are visible and stirring, then pull back until 40,000 are in frame. **This is the first gasp.** Make the sentence true.
 4. **Across the Esk.** Tents fold in a wave. The mass pours over the river. Track with it, a little too slow to keep up.
@@ -124,17 +124,51 @@ Play runs the whole film through without stopping between steps.
 
 No blood or wounds: a figure slows, stops, fades. The number 8,200 and every light's position stay labelled as our choice.
 
-## The interface: almost none
-- **Wide screens:** the map fills the window. No side panel. Heading and caption sit on quiet paper at lower left.
-- **Phones:** keep map above, words below, with the map at about 65%.
-- While playing, show only the caption. Never show body text and a caption of the same words together. Controls fade after 3 seconds and return on touch, pointer or key focus.
-- Always reachable: play/pause, back, next, timeline, mute, "How do we know?". Put zoom, layers and then/now in one small menu. Tapping a group for its story stays, as a discovery.
-- **Delete:** the "Jump to Style Sample" pill, "Animated Style Sample" badge, preview note, charge studio, inspect chips, legend, cartouche, map frame and big compass. Keep a small scale bar and north mark.
-- **Labels** are lettering on the map: no boxes, at most three at once, fading in as the voice names the thing and out again. They follow the ground.
-- **At most two short sentences of body text per step**, as the brief says. Steps 5, 7, 9 and 10 are too dense.
-- **Type:** one characterful, openly licensed old-style face with real italics (for example IM Fell or EB Garamond), subset and embedded as a data URI, licence included. Patten's words get the best typography on the screen, large and alone.
-- Keep "Reconstruction: positions are a guess" visible in small lettering.
-- Keep keyboard control, focus rings, `aria` text and contrast. Reduced motion shows a composed still per step with gentle fades.
+## The interface: part of the drawing, and a showpiece
+
+The owner singled this out: the interface itself looks AI-made. Do not restyle it. **Delete all of its HTML and CSS and start from an empty page.** There are no panels, cards, pills, chips, badges, toolbars, rounded rectangles, drop shadows, icon-library icons or accent-bordered quote boxes anywhere.
+
+The rule: **every control is ink on the same sheet of paper, and does something you have not seen a web page do.** Five ideas carry it.
+
+### 1. The day line (replaces timeline, step counter, clock, Back and Next)
+One hand-inked drawing runs along the bottom edge: the whole battle as two threads, plotted from `battle-data.json`.
+- Indigo is the Scots, madder the English. The gap between them is the real distance between the armies; thickness is the number of people still in formation.
+- So the threads start far apart, race together, tangle at the hedgehog, and then the indigo **frays into hundreds of loose hairs** at the rout. It ends in a scatter of gold points, then one clean modern line.
+- The drawing inks itself as the film plays. What is ahead is a faint pencil line.
+- Drag it and **the whole battle runs backwards or forwards under your finger**: the fleeing men return, pikes leap back into hands, smoke pours back into the guns. This is the thing people will show each other. The single clock makes it possible.
+- Hour names are small lettering along the line. Moments are knots in the thread; tap one, or use the arrow keys, to go there.
+
+### 2. Words that live on the ground
+- Titles are **huge** (up to half the map's width), printed on the land itself. They follow the ground as the camera moves, and **the army marches over the letters**. Hooves scuff them.
+- Patten's words are set the same way, once each. "The day darkened above head with smoke of shot" is swallowed by the smoke it describes. "They fly! They fly!" breaks up as people run through it.
+- Every such line also exists as real, readable caption text, so nothing is lost when the art covers it.
+
+### 3. Hold to look closer
+Press and hold anywhere, and a circle of the drawing under your finger sharpens to full close-up: individual people, breathing, shifting, in the middle of the wide shot. No magnifying-glass graphic, only a ring of ink. Pinch and wheel zoom still work. Holding on a group letters its name and one line of its story beside the ring.
+
+### 4. "How do we know?" strips the picture back
+It is not a pop-up. Press it and the paint **drains out of the scene**, leaving bare paper:
+- what we **know** stays in solid ink;
+- what we are **guessing**, including nearly every soldier's position, turns to dashed pencil;
+- the known, guess and question texts are written in the empty space.
+
+Release it and the colour floods back. This makes the honesty of the piece visible, and it may be the best idea here. Decide solid or dashed only from the `known` and `guess` texts.
+
+### 5. One light
+In Step 10, after the hold, touching a light brings the camera slowly down to it and shows the last few seconds of that figure's path across the field, with the words "We do not know their name." Then it rises again. Nothing invented, and nothing more said. Mark the path as a guess.
+
+### The rest
+- **Opening:** blank paper and one short stroke of wet ink. Touch it and the stroke runs away to become the coastline. That touch also starts the sound. Give it a plain visible word, "Begin".
+- **Controls:** play/pause, sound and "How do we know?" are small hand-lettered words, not icon buttons. They fade after 3 seconds and return on touch, pointer or key focus. Layers and then/now sit behind one more word, "Map".
+- **Today** is not a slider in a panel: in Step 11, drag a drawn line across the land, with 1547 on one side and now on the other.
+- **Type:** one characterful, openly licensed old-style face with real italics (for example IM Fell or EB Garamond), subset and embedded as a data URI with its licence. No system sans anywhere. Extreme contrast of size: enormous or small, little between.
+- **Labels:** lettering on the ground, no boxes, at most three at once, arriving as the voice names the thing.
+- **Text:** at most two short sentences per step, as the brief says. Steps 5, 7, 9 and 10 are too dense. While playing, show only the caption, never the body as well.
+- **Wide screens:** the drawing fills the window. **Phones:** the drawing fills the screen, with caption and day line on clear paper in the bottom third.
+- Keep a small scale bar and "Reconstruction: positions are a guess" in small lettering.
+
+### Wow must still work
+An 11-year-old must be able to use it without being told how. Every control needs a real button or slider element underneath, a 44 px touch area, a keyboard path, a visible focus mark and readable contrast (put clear paper behind captions, not a box). Teach each trick once, with one short line at the moment it is first useful. Reduced motion shows a composed still per step, and "How do we know?" cross-fades.
 
 ## Sound
 Use only the supplied files, as `AUDIO.md` says.
@@ -148,12 +182,12 @@ Use only the supplied files, as `AUDIO.md` says.
 
 Do not start a stage until the last one passes. Commit each stage with screenshots.
 
-1. **One still frame.** Step 3, both armies, dawn. No UI. Make it extraordinary before anything moves. **Stop and show the owner this frame, plus a 300 m close-up, and wait for a yes.**
-2. **40,000 people moving** from Step 3 to Step 4 on the one clock, scrubbing both ways, with frame rate reported.
+1. **One still frame.** Step 3, both armies, dawn. Include the finished interface as it would look in that frame: day line, one huge title on the ground, the lettered controls. Make it extraordinary before anything moves. **Stop and show the owner this frame, a 300 m close-up, the same frame with "How do we know?" pressed, and a phone version. Wait for a yes.**
+2. **40,000 people moving** from Step 3 to Step 4 on the one clock, scrubbed both ways by dragging the day line, with frame rate reported.
 3. **The rout**, then **the lights** (Steps 9–10). These carry the piece, so build them while there is time to do them well. **Show the owner a recording.**
 4. The hedgehog and the storm of shot.
 5. Steps 1, 2, 5, 6 and 11, and full-length playback with sound.
-6. Interface, "How do we know?", phone, reduced motion.
+6. Finish the interface: hold to look closer, "How do we know?" on every step, one light, phone, keyboard, reduced motion.
 7. A beauty pass only: fix the three weakest shots. Then do it again.
 
 Also fix `src/build.py`: its root is hard-coded to `/home/antigravity/pinkie-simulation`, so nobody else can build. Use the script's own location.
@@ -165,6 +199,7 @@ Look at rendered pictures, never just code. At each gate, capture frames every 5
 2. Would someone stop scrolling for this frame? What exactly would stop them?
 3. Does anything look like a default: a soft blob, an even grid, a boxed label, a uniform line?
 4. Where does the eye go first, and is that the story?
+5. Crop to the interface alone. Could it belong to any other website? If yes, redo it.
 
 "Museum-grade", "breathtaking" and "stunning" are not findings, and nor is a comment in the code that says so. Name what is weak.
 
