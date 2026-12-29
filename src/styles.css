@@ -1,1297 +1,245 @@
-/* Battle of Pinkie Cleugh (1547) — Museum-Grade 16th-Century Cartographic Folio UI
-   Zero external fonts or CDN dependencies — 100% offline, phone-first & classroom-ready. */
+/* Zero-chrome ink-on-paper stylesheet.
+   No panels, cards, pills, rounded boxes, toolbars, drop shadows, or system sans anywhere. */
 
-:root {
-  --paper: #f3ead8;
-  --paper-deep: #e6d7bb;
-  --paper-card: #fbf6eb;
-  --paper-vellum: #f7efe0;
-  --walnut: #231a13;
-  --walnut-soft: #36291e;
-  --brass: #b8842d;
-  --brass-glow: rgba(214, 158, 56, 0.34);
-
-  --ink: #221a13;
-  --ink-muted: #58493a;
-  --ink-faint: #7c6b58;
-  --rule: #d3c2a4;
-  --rule-strong: #b49d79;
-
-  --scots: #1f466b;
-  --scots-soft: rgba(31, 70, 107, 0.13);
-  --english: #8f261e;
-  --english-soft: rgba(143, 38, 30, 0.13);
-  --accent: #b86018;
-  --accent-soft: rgba(184, 96, 24, 0.14);
-
-  --serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, serif;
-  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-
-  --shadow-soft: 0 2px 10px rgba(34, 26, 19, 0.10);
-  --shadow-float: 0 8px 26px rgba(24, 18, 12, 0.24);
-  --shadow-modal: 0 22px 58px rgba(18, 13, 8, 0.42);
-}
-
-*, *::before, *::after {
+* {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 html, body {
-  margin: 0;
-  padding: 0;
   width: 100%;
   height: 100%;
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--sans);
-  line-height: 1.48;
+  overflow: hidden;
+  background: #EDE4D0;
+  color: #1C1916;
+  font-family: 'IM Fell English', Georgia, serif;
   -webkit-font-smoothing: antialiased;
-  overflow: hidden;
-}
-
-button {
-  font-family: inherit;
-  color: inherit;
-  cursor: pointer;
-}
-
-button:focus-visible,
-input:focus-visible,
-[tabindex]:focus-visible {
-  outline: 2.5px solid var(--brass);
-  outline-offset: 2px;
-}
-
-/* ── Main App Shell: Phone-first (map ~56% top, folio & controls ~44% bottom) ── */
-
-.app {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  height: 100vh;
-  height: 100dvh;
-  overflow: hidden;
-  background: var(--paper);
-}
-
-/* ── Interactive Painted Map Stage ── */
-
-.map-stage {
-  position: relative;
-  flex: 0 0 55%;
-  min-height: 240px;
-  width: 100%;
-  background: #cfc2a4;
-  border-bottom: 1.5px solid var(--rule-strong);
-  overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
+  touch-action: none;
 }
 
-#mapCanvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  touch-action: none; /* Enables silky custom 1-finger pan + 2-finger pinch-zoom */
+#stage {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
   cursor: grab;
 }
 
-#mapCanvas.is-dragging {
+#stage.is-dragging {
   cursor: grabbing;
 }
 
-#mapCanvas.is-hovering {
-  cursor: pointer;
-}
-
-.map-stage::after {
-  content: "";
+canvas.layer {
   position: absolute;
   inset: 0;
-  pointer-events: none;
-  box-shadow: inset 0 0 0 1px rgba(56, 40, 24, 0.22), inset 0 0 32px rgba(42, 30, 18, 0.14);
-}
-
-/* Top-Right Map HUD (Clock + Jump Pill + Theatre Expand) */
-.map-hud-top {
-  position: absolute;
-  top: 14px;
-  right: 16px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  pointer-events: none;
-  z-index: 6;
-}
-
-.clock-pill {
-  pointer-events: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px 4px 7px;
-  background: rgba(251, 246, 235, 0.93);
-  border: 1px solid rgba(88, 70, 52, 0.48);
-  border-radius: 3px;
-  box-shadow: 0 2px 6px rgba(34, 26, 19, 0.16);
-  font-family: var(--serif);
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--ink);
-}
-
-.clock-dial {
-  width: 18px;
-  height: 18px;
-  flex: 0 0 18px;
-}
-
-.sample-pill {
-  pointer-events: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  background: rgba(138, 33, 25, 0.95);
-  color: #fdf6e8;
-  border: 1px solid rgba(238, 200, 126, 0.78);
-  border-radius: 3px;
-  font-family: var(--serif);
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  box-shadow: 0 2px 8px rgba(34, 26, 19, 0.24);
-  transition: filter 0.15s ease;
-}
-
-.sample-pill.jump-pill {
-  background: rgba(35, 26, 19, 0.90);
-  color: #f8eedc;
-  border-color: rgba(214, 186, 134, 0.56);
-}
-
-.sample-pill:hover {
-  filter: brightness(1.1);
-}
-
-/* Engraved Brass Cartographer's Instrument Rail (Right edge of Map) */
-.map-tools {
-  position: absolute;
-  top: 54px;
-  right: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  z-index: 7;
-}
-
-.map-tool-group {
-  display: flex;
-  flex-direction: column;
-  background: rgba(251, 246, 235, 0.92);
-  border: 1px solid rgba(90, 72, 52, 0.48);
-  border-radius: 4px;
-  box-shadow: 0 2px 10px rgba(34, 26, 19, 0.18);
-  overflow: hidden;
-}
-
-.map-tool-btn {
-  position: relative;
-  width: 34px;
-  height: 34px;
-  border: none;
-  border-bottom: 1px solid rgba(140, 118, 88, 0.26);
-  background: transparent;
-  color: var(--ink);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--serif);
-  font-size: 15px;
-  font-weight: 700;
-  padding: 0;
-  transition: background 0.14s ease, color 0.14s ease;
-}
-
-.map-tool-btn:last-child {
-  border-bottom: none;
-}
-
-.map-tool-btn:hover {
-  background: rgba(226, 208, 174, 0.65);
-}
-
-.map-tool-btn.is-active {
-  background: var(--walnut);
-  color: #f8eedc;
-}
-
-.map-tool-btn.needs-recenter {
-  background: rgba(184, 132, 45, 0.22);
-  color: #784808;
-}
-
-.map-tool-btn.needs-recenter::after {
-  content: "";
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--english);
-}
-
-.map-tool-btn svg {
-  width: 16px;
-  height: 16px;
-}
-
-.desktop-only-tool {
-  display: none;
-}
-
-/* Floating Popovers docked left of the Brass Tool Rail (Then & Now Slider + Layers Menu) */
-.tool-popover {
-  position: absolute;
-  top: 54px;
-  right: 58px;
-  width: 226px;
-  padding: 10px 12px;
-  background: rgba(251, 246, 235, 0.96);
-  border: 1px solid var(--rule-strong);
-  border-radius: 5px;
-  box-shadow: var(--shadow-float);
-  z-index: 9;
-  font-size: 12px;
-}
-
-.tool-popover[hidden] {
-  display: none;
-}
-
-.tool-popover-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 7px;
-  padding-bottom: 5px;
-  border-bottom: 1px solid rgba(180, 157, 121, 0.4);
-  font-family: var(--serif);
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--ink);
-}
-
-.tool-popover-close {
-  border: none;
-  background: transparent;
-  color: var(--ink-muted);
-  font-size: 16px;
-  line-height: 1;
-  padding: 0 3px;
-}
-
-.then-now-labels {
-  display: flex;
-  justify-content: space-between;
-  font-family: var(--serif);
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--ink-muted);
-  margin-bottom: 4px;
-}
-
-.then-now-slider {
   width: 100%;
-  accent-color: var(--english);
-  cursor: pointer;
+  height: 100%;
+  display: block;
 }
 
-.then-now-hint {
-  margin: 5px 0 0;
-  font-size: 11px;
-  color: var(--ink-faint);
-  line-height: 1.35;
-}
-
-.layer-toggle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 2px;
-  cursor: pointer;
-  color: var(--ink);
-  font-size: 12.5px;
-}
-
-.layer-toggle input {
-  width: 15px;
-  height: 15px;
-  accent-color: var(--english);
-  cursor: pointer;
-}
-
-/* Theatre Mode Floating Return Pill (Desktop Full-Map Mode) */
-.theatre-banner {
-  position: absolute;
-  top: 14px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 5px 12px 5px 14px;
-  background: rgba(35, 26, 19, 0.90);
-  color: #faf2e2;
-  border: 1px solid rgba(224, 192, 134, 0.52);
-  border-radius: 4px;
-  box-shadow: var(--shadow-float);
-  z-index: 8;
-  font-family: var(--serif);
-  font-size: 13px;
-}
-
-.theatre-banner[hidden] {
-  display: none;
-}
-
-.theatre-banner button {
-  padding: 3px 9px;
-  border: 1px solid rgba(238, 206, 148, 0.55);
-  border-radius: 3px;
-  background: rgba(251, 246, 235, 0.14);
-  color: #fdf5e4;
-  font-size: 11.5px;
-  font-weight: 600;
-}
-
-.theatre-banner button:hover {
-  background: rgba(251, 246, 235, 0.25);
-}
-
-/* Bottom-Left Honest Reconstruction Note */
-.map-hud-bottom {
-  position: absolute;
-  left: 16px;
-  bottom: 14px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
+#groundCanvas,
+#figuresCanvas,
+#overlayCanvas {
   pointer-events: none;
-  z-index: 5;
 }
 
-.recon-note {
-  display: inline-block;
-  padding: 2px 8px;
-  background: rgba(251, 246, 235, 0.88);
-  border: 1px solid rgba(90, 72, 52, 0.30);
-  border-radius: 2px;
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 10.5px;
-  color: var(--ink-muted);
-}
-
-/* Hover Tooltip following pointer over divisions & landmarks (Desktop) */
-.map-hover-tip {
+/* Hand-lettered word controls inked cleanly into the upper rag-paper folio margin above the engraved plate */
+.ink-nav {
   position: absolute;
-  pointer-events: none;
-  z-index: 11;
-  padding: 4px 9px;
-  background: rgba(35, 26, 19, 0.92);
-  color: #faf2e2;
-  border: 1px solid rgba(226, 194, 136, 0.62);
-  border-radius: 3px;
-  font-family: var(--serif);
-  font-size: 11.5px;
-  white-space: nowrap;
-  box-shadow: 0 4px 14px rgba(18, 12, 8, 0.32);
-  transform: translate(12px, -32px);
-}
-
-.map-hover-tip[hidden] {
-  display: none;
-}
-
-/* Rich Historical Field Dossier Card (opens on click/tap of ANY division or landmark) */
-.group-popover {
-  position: absolute;
-  left: 16px;
-  bottom: 44px;
-  width: min(312px, calc(100% - 74px));
-  padding: 11px 13px;
-  background: rgba(251, 246, 235, 0.97);
-  border: 1.5px solid var(--rule-strong);
-  border-radius: 5px;
-  box-shadow: var(--shadow-float);
-  z-index: 10;
-  font-size: 12.5px;
-}
-
-.group-popover[hidden] {
-  display: none;
-}
-
-.group-popover-kicker {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-  margin-bottom: 2px;
-}
-
-.group-popover-head {
+  top: 2px;
+  left: 26px;
+  z-index: 20;
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 8px;
-  margin-bottom: 5px;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 28px;
+  height: 44px;
+  transition: opacity 0.6s ease;
 }
 
-.group-popover-title {
-  font-family: var(--serif);
-  font-weight: 700;
-  font-size: 14.5px;
-  line-height: 1.22;
+.ink-nav.is-faded {
+  opacity: 0.34;
 }
 
-.group-popover-title.scots { color: var(--scots); }
-.group-popover-title.english { color: var(--english); }
-.group-popover-title.landmark { color: var(--ink); }
-
-.group-popover-close {
-  border: none;
+.ink-word {
+  appearance: none;
+  -webkit-appearance: none;
   background: transparent;
-  color: var(--ink-muted);
-  font-size: 18px;
-  line-height: 1;
-  padding: 0 4px;
-}
-
-.group-popover-body {
-  margin: 0 0 8px;
-  color: var(--ink-muted);
-  font-size: 12.5px;
-  line-height: 1.44;
-}
-
-.group-popover-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding-top: 6px;
-  border-top: 1px solid rgba(180, 157, 121, 0.35);
-}
-
-.group-popover-guess {
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 10.5px;
-  color: var(--ink-faint);
-}
-
-.group-popover-zoom {
-  padding: 3px 9px;
-  border: 1px solid var(--rule-strong);
-  border-radius: 3px;
-  background: var(--paper-deep);
-  color: var(--ink);
-  font-family: var(--serif);
-  font-size: 11px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.group-popover-zoom:hover {
-  background: #dfd0b0;
-}
-
-/* ── Step 7 Interactive Charge Scrubber Studio (Docked inside Panel on Phone, Floating on Map on Desktop!) ── */
-
-.charge-studio {
-  background: var(--walnut);
-  color: #faf2e2;
-  padding: 7px 12px;
-  border-bottom: 1px solid rgba(214, 184, 128, 0.35);
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.charge-studio[hidden] {
-  display: none;
-}
-
-.charge-studio-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.charge-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  height: 28px;
-  padding: 0 8px;
-  border: 1px solid rgba(232, 200, 140, 0.42);
-  border-radius: 3px;
-  background: rgba(251, 246, 235, 0.10);
-  color: #fcf4e4;
-  font-size: 11.5px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.charge-btn:hover {
-  background: rgba(251, 246, 235, 0.20);
-}
-
-.charge-btn.is-active {
-  background: var(--brass);
-  border-color: #f0ca78;
-  color: #1c140c;
-}
-
-.charge-slider {
-  flex: 1 1 auto;
-  min-width: 80px;
-  accent-color: #e6b458;
-  cursor: pointer;
-}
-
-.charge-phase-name {
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 11.5px;
-  color: #f0cf8c;
-  white-space: nowrap;
-  min-width: 88px;
-  text-align: right;
-}
-
-.charge-beats {
-  display: none;
-}
-
-/* ── Reading & Folio Panel ── */
-
-.panel {
-  flex: 1 1 45%;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  background: var(--paper-card);
-  overflow: hidden;
-  transition: width 0.25s ease, min-width 0.25s ease, flex-basis 0.25s ease;
-}
-
-.panel-brand {
-  display: none;
-}
-
-.panel-scroll {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 10px 14px 8px;
-  -webkit-overflow-scrolling: touch;
-}
-
-.step-kicker-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 3px;
-}
-
-.step-kicker {
-  font-family: var(--serif);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--english);
-}
-
-.step-badge {
-  font-family: var(--serif);
-  font-size: 10.5px;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 3px;
-  background: rgba(143, 38, 30, 0.10);
-  color: var(--english);
-  border: 1px solid rgba(143, 38, 30, 0.30);
-}
-
-.step-title {
-  margin: 0 0 6px;
-  font-family: var(--serif);
-  font-size: 21px;
-  font-weight: 700;
-  line-height: 1.16;
-  color: var(--ink);
-  letter-spacing: -0.01em;
-}
-
-.step-body {
-  margin: 0 0 8px;
-  font-size: 14px;
-  line-height: 1.5;
-  color: #2c2219;
-}
-
-/* Authentic 1548 Printed-Book Eyewitness Blockquote */
-.patten-quote {
-  margin: 8px 0;
-  padding: 9px 12px;
-  background: rgba(230, 215, 187, 0.42);
-  border-left: 3px solid var(--english);
-  border-radius: 0 4px 4px 0;
-}
-
-.patten-quote[hidden] {
-  display: none;
-}
-
-.patten-quote blockquote {
-  margin: 0;
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 13.5px;
-  line-height: 1.44;
-  color: var(--ink);
-}
-
-.patten-quote figcaption {
-  margin-top: 4px;
-  font-size: 11px;
-  color: var(--ink-muted);
-}
-
-/* Live Audio Caption Strip */
-.caption-strip {
-  margin: 6px 0 4px;
-  padding: 7px 10px;
-  background: var(--walnut);
-  color: #faf2e2;
-  border-radius: 4px;
-  font-size: 12.5px;
-  line-height: 1.42;
-}
-
-.caption-strip[hidden] {
-  display: none;
-}
-
-.caption-speaker {
-  display: inline-block;
-  margin-right: 6px;
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: #f0c97e;
-}
-
-/* Interactive "Explore on the Map" Force & Landmark Chips */
-.explore-block {
-  margin-top: 9px;
-  padding-top: 8px;
-  border-top: 1px solid rgba(180, 157, 121, 0.42);
-}
-
-.explore-heading {
-  font-family: var(--serif);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-  margin: 0 0 6px;
-}
-
-.explore-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-
-.explore-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 8px;
-  border: 1px solid var(--rule-strong);
-  border-radius: 3px;
-  background: var(--paper-vellum);
-  color: var(--ink);
-  font-family: var(--serif);
-  font-size: 11.5px;
-  font-weight: 600;
-  transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
-}
-
-.explore-chip:hover {
-  background: #fffdf7;
-  border-color: var(--ink-muted);
-}
-
-.explore-chip .chip-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  flex: 0 0 7px;
-}
-
-.explore-chip.scots .chip-dot { background: var(--scots); }
-.explore-chip.english .chip-dot { background: var(--english); }
-.explore-chip.landmark .chip-dot { background: var(--brass); }
-
-/* Map Key */
-.army-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-  margin-top: 8px;
-  padding-top: 7px;
-  border-top: 1px solid rgba(211, 194, 164, 0.55);
-  font-size: 11.5px;
-  color: var(--ink-muted);
-}
-
-.legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.legend-swatch {
-  width: 22px;
-  height: 12px;
-  flex: 0 0 22px;
-}
-
-.review-note {
-  margin-top: 8px;
-  padding-top: 6px;
-  border-top: 1px dashed rgba(140, 118, 88, 0.34);
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 11.5px;
-  color: var(--ink-faint);
-  line-height: 1.42;
-}
-
-.review-note strong {
-  color: var(--ink-muted);
-  font-style: normal;
-}
-
-/* ── Bottom Controls Dock ── */
-
-.controls-dock {
-  flex: 0 0 auto;
-  padding: 6px 12px max(8px, env(safe-area-inset-bottom));
-  background: var(--paper);
-  border-top: 1px solid var(--rule-strong);
-}
-
-/* Time-of-day atmospheric light bar directly crowning the chapter timeline */
-.daylight-bar {
-  height: 3px;
-  border-radius: 2px;
-  margin-bottom: 4px;
-  background: linear-gradient(
-    90deg,
-    #e6a856 0%,
-    #e9c47e 22%,
-    #b6c2c4 45%,
-    #7f8c96 64%,
-    #4c5b70 78%,
-    #1b2746 89%,
-    #50687d 100%
-  );
-  opacity: 0.85;
-}
-
-.timeline {
-  display: grid;
-  grid-template-columns: repeat(11, 1fr);
-  gap: 4px;
-  margin-bottom: 6px;
-  align-items: center;
-}
-
-.timeline-btn {
-  position: relative;
-  height: 20px;
-  padding: 0;
   border: none;
-  background: transparent;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.timeline-btn::before {
-  content: "";
-  width: 100%;
-  height: 5px;
-  border-radius: 2px;
-  background: #cbb99a;
-  transition: background 0.16s ease, height 0.16s ease;
-}
-
-.timeline-btn.visited::before {
-  background: #988263;
-}
-
-.timeline-btn.active::before {
-  background: var(--english);
-  height: 7px;
-}
-
-.timeline-btn.is-sample::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--brass);
-}
-
-.timeline-btn:hover::before {
-  background: var(--ink-muted);
-}
-
-.btn-row {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.btn-group {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  width: 100%;
-}
-
-.btn-group-primary .btn { flex: 1 1 0; }
-.btn-group-primary .btn-primary { flex: 1.35 1 0; }
-.btn-group-secondary .btn-know { flex: 1 1 auto; }
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 44px;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 10px 4px;
   min-width: 44px;
-  padding: 0 10px;
-  border: 1px solid var(--rule-strong);
-  border-radius: 5px;
-  background: var(--paper-card);
-  color: var(--ink);
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-  transition: background 0.14s ease, border-color 0.14s ease;
+  min-height: 44px;
+  font-family: 'IM Fell English', Georgia, serif;
+  font-style: italic;
+  font-size: 16px;
+  line-height: 1.15;
+  letter-spacing: 0.015em;
+  color: rgba(28, 25, 22, 0.72);
+  cursor: pointer;
+  position: relative;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  text-decoration-color: transparent;
+  text-decoration-skip-ink: auto;
+  transition: text-decoration-color 0.2s ease, color 0.2s ease;
 }
 
-.btn:hover:not(:disabled) {
-  background: #fffdf8;
-  border-color: var(--ink-muted);
+/* Primary action stands clearly apart from secondary map toggles without any chrome box */
+#btnPlay {
+  font-style: normal;
+  font-size: 17px;
+  letter-spacing: 0.025em;
+  color: #1C1916;
+  padding-right: 18px;
+  margin-right: -6px;
+  border-right: 1px solid rgba(28, 25, 22, 0.22);
 }
 
-.btn:disabled {
-  opacity: 0.40;
-  cursor: not-allowed;
+.ink-word:hover,
+.ink-word:focus-visible {
+  color: #1C1916;
+  text-decoration-color: rgba(28, 25, 22, 0.76);
+  text-decoration-thickness: 1.2px;
 }
 
-.btn-primary {
-  background: var(--walnut);
-  color: #fbf5e8;
-  border-color: var(--walnut);
+.ink-word[aria-pressed="true"] {
+  font-style: normal;
+  color: #1C1916;
+  text-decoration-color: rgba(163, 48, 31, 0.88);
+  text-decoration-thickness: 1.7px;
 }
 
-.btn-primary:hover:not(:disabled) {
-  background: var(--walnut-soft);
-  border-color: var(--walnut-soft);
+.ink-word:focus-visible {
+  outline: 1px solid #1C1916;
+  outline-offset: 2px;
 }
 
-.btn-know {
-  background: var(--paper-deep);
-  font-family: var(--serif);
-  font-weight: 700;
+/* Quiet honest reconstruction note in small italic lettering — aligned identically with scale-bar baseline */
+.recon-note {
+  position: absolute;
+  right: 26px;
+  bottom: 92px;
+  z-index: 15;
+  font-family: 'IM Fell English', Georgia, serif;
+  font-style: italic;
+  font-size: 11.8px;
+  color: rgba(28, 25, 22, 0.66);
+  letter-spacing: 0.01em;
+  pointer-events: none;
 }
 
-.btn-icon[aria-pressed="true"],
-.btn-toggle[aria-pressed="true"] {
-  background: #e1cfa9;
-  border-color: var(--ink-muted);
+/* Accessible hidden-visual range input overlaying the hand-drawn Day Line */
+.dayline-hit {
+  position: absolute;
+  left: 26px;
+  right: 26px;
+  bottom: 8px;
+  height: 62px;
+  z-index: 20;
+  opacity: 0;
+  cursor: ew-resize;
 }
 
-.btn svg {
-  width: 16px;
-  height: 16px;
-  flex: 0 0 16px;
+.dayline-hit:focus-visible {
+  opacity: 1;
+  appearance: none;
+  background: transparent;
+  outline: 1px dashed #1C1916;
+  outline-offset: 2px;
 }
 
-/* ── "How do we know?" & Keyboard Shortcuts Modal ── */
-
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(20, 14, 9, 0.58);
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding: 12px;
-  z-index: 40;
+/* One-time subtle inline hint line — placed quietly above bottom-left scale bar */
+.whisper-hint {
+  position: absolute;
+  left: 26px;
+  bottom: 114px;
+  z-index: 15;
+  font-style: italic;
+  font-size: 11.8px;
+  color: rgba(28, 25, 22, 0.58);
+  pointer-events: none;
+  transition: opacity 0.6s ease;
 }
 
-.modal-backdrop[hidden] {
+.whisper-hint.is-hidden {
+  opacity: 0;
+}
+
+.ink-word[hidden] {
   display: none;
 }
 
-.modal-card {
-  width: 100%;
-  max-width: 580px;
-  max-height: 88dvh;
-  display: flex;
-  flex-direction: column;
-  background: var(--paper-card);
-  border: 1.5px solid var(--rule-strong);
-  border-radius: 8px;
-  box-shadow: var(--shadow-modal);
-  overflow: hidden;
+/* Quiet italic return cue when zoomed into a close-up (NO active underline so it never conflicts with active toggles!) */
+#btnResetView {
+  font-style: italic;
+  color: rgba(28, 25, 22, 0.84);
+  text-decoration-color: transparent;
+}
+#btnResetView:hover,
+#btnResetView:focus-visible {
+  color: #1C1916;
+  text-decoration-color: rgba(28, 25, 22, 0.48);
 }
 
-.modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 18px 12px;
-  background: var(--paper);
-  border-bottom: 1.5px solid var(--rule);
-}
-
-.modal-header h2 {
-  margin: 0;
-  font-family: var(--serif);
-  font-size: 19px;
-}
-
-.modal-close {
-  min-width: 40px;
-  min-height: 40px;
-  border-radius: 5px;
-  border: 1px solid var(--rule-strong);
-  background: var(--paper-card);
-  font-size: 20px;
-  line-height: 1;
-}
-
-.modal-body {
-  padding: 15px 18px 24px;
-  overflow-y: auto;
-  font-size: 14.5px;
-  line-height: 1.55;
-}
-
-.know-section { margin-bottom: 14px; }
-.know-section:last-child { margin-bottom: 0; }
-
-.know-section h3 {
-  margin: 0 0 6px;
-  font-family: var(--serif);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--english);
-}
-
-.know-section ul { margin: 0; padding-left: 18px; }
-.know-section li { margin-bottom: 5px; }
-.know-section p { margin: 0; }
-
-.know-question {
-  padding: 10px 13px;
-  background: rgba(184, 96, 24, 0.09);
-  border-left: 3px solid var(--brass);
-  border-radius: 0 5px 5px 0;
-  font-family: var(--serif);
-  font-size: 15px;
-  color: var(--ink);
-}
-
-.know-caveat {
-  padding: 9px 12px;
-  background: var(--paper);
-  border: 1px solid var(--rule);
-  border-radius: 4px;
-  font-size: 12.5px;
-  color: var(--ink-muted);
-}
-
-.sources-list {
-  margin: 6px 0 0;
-  padding-left: 16px;
-  font-size: 12px;
-  color: var(--ink-muted);
-}
-
-.kbd-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 5px 12px;
-  margin-top: 6px;
-  font-size: 12px;
-  color: var(--ink-muted);
-}
-
-kbd {
-  display: inline-block;
-  padding: 1px 5px;
-  border: 1px solid var(--rule-strong);
-  border-radius: 3px;
-  background: var(--paper);
-  font-family: monospace;
-  font-size: 11px;
-  color: var(--ink);
-}
-
-/* ── Wide Screen Museum Folio Layout (>= 900px) ── */
-
-@media (min-width: 900px) {
-  .app {
-    flex-direction: row;
-  }
-
-  .map-stage {
-    flex: 1 1 auto;
-    height: 100dvh;
-    border-bottom: none;
-    border-right: 1.5px solid var(--rule-strong);
-  }
-
-  .desktop-only-tool {
-    display: inline-flex;
-  }
-
-  .panel {
-    flex: 0 0 368px;
-    width: 368px;
-    min-width: 340px;
-    max-width: 380px;
-    height: 100dvh;
-    box-shadow: -4px 0 18px rgba(34, 26, 19, 0.08);
-  }
-
-  /* Full-Map Theatre Mode collapses the right folio cleanly so the painted map fills 100%! */
-  .app.theatre-mode .panel {
-    flex-basis: 0;
-    width: 0;
-    min-width: 0;
-    border: none;
-    box-shadow: none;
-  }
-
-  .app.theatre-mode .map-stage {
-    border-right: none;
-  }
-
-  /* On desktop, dock Field Dossier gracefully at top-left below Compass Rose — zero collision with Charge Studio! */
-  .group-popover {
-    top: 94px;
-    bottom: auto;
-    left: 16px;
-    width: 300px;
-  }
-
-  .panel-brand {
-    display: flex;
-    align-items: baseline;
+/* Phone portrait layout (390 x 844) — compact rag-paper masthead above tall 370x414 folio plate + balanced footer */
+@media (max-width: 640px) {
+  .ink-nav {
+    top: 0;
+    left: 10px;
+    right: 10px;
     justify-content: space-between;
-    gap: 10px;
-    padding: 15px 20px 11px;
-    background: var(--paper);
-    border-bottom: 2px double var(--rule-strong);
-  }
-
-  .panel-brand-title {
-    margin: 0;
-    font-family: var(--serif);
-    font-size: 16.5px;
-    font-weight: 700;
-    color: var(--ink);
-  }
-
-  .panel-brand-date {
-    font-family: var(--serif);
-    font-style: italic;
-    font-size: 11.5px;
-    color: var(--ink-muted);
-    white-space: nowrap;
-  }
-
-  .panel-scroll {
-    padding: 16px 20px 12px;
-  }
-
-  .step-title {
-    font-size: 26px;
-    margin-bottom: 9px;
-  }
-
-  .step-body {
-    font-size: 15px;
-    line-height: 1.56;
-    margin-bottom: 12px;
-  }
-
-  .patten-quote {
-    padding: 11px 14px;
-    margin: 10px 0 12px;
-  }
-
-  .patten-quote blockquote {
-    font-size: 14.5px;
-  }
-
-  /* Float Step 7 Charge Scrubber Studio gracefully at bottom-centre of map on Desktop! */
-  .charge-studio-host-map {
-    position: absolute;
-    left: 50%;
-    bottom: 15px;
-    transform: translateX(-50%);
-    width: min(490px, calc(100% - 370px));
-    border-radius: 5px;
-    border: 1px solid rgba(226, 194, 134, 0.52);
-    box-shadow: var(--shadow-float);
-    z-index: 8;
-    padding: 8px 12px;
-    background: rgba(31, 23, 17, 0.92);
-  }
-
-  .charge-beats {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
     gap: 4px;
+    height: 40px;
+    border-bottom: 1px solid rgba(28, 25, 22, 0.16);
   }
-
-  .charge-beat-btn {
-    border: 1px solid rgba(226, 194, 134, 0.22);
-    border-radius: 2px;
-    background: rgba(251, 246, 235, 0.06);
-    color: rgba(248, 236, 214, 0.78);
-    font-family: var(--serif);
-    font-size: 10.5px;
-    padding: 3px 4px;
+  .ink-word {
+    font-size: 13.8px;
+    padding: 8px 2px;
+    min-height: 40px;
+    min-width: 40px;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    color: rgba(28, 25, 22, 0.84);
+    text-decoration-style: dotted;
+    text-decoration-color: rgba(28, 25, 22, 0.34);
+    text-underline-offset: 4px;
   }
-
-  .charge-beat-btn:hover {
-    background: rgba(251, 246, 235, 0.16);
-    color: #fff8e8;
+  .ink-word[aria-pressed="true"] {
+    text-decoration-style: solid;
+    text-decoration-color: rgba(163, 48, 31, 0.88);
   }
-
-  .charge-beat-btn.active {
-    background: rgba(214, 158, 56, 0.28);
-    border-color: rgba(238, 196, 114, 0.75);
-    color: #fff3d6;
-    font-weight: 700;
+  #btnPlay {
+    font-size: 14.8px;
+    padding-right: 10px;
+    margin-right: 0;
+    text-decoration-color: rgba(28, 25, 22, 0.44);
   }
-
-  .controls-dock {
-    padding: 10px 18px 14px;
+  .recon-note {
+    right: 10px;
+    top: 528px;
+    bottom: auto;
+    font-size: 10.6px;
+    color: rgba(28, 25, 22, 0.66);
   }
-
-  .timeline {
-    gap: 5px;
-    margin-bottom: 10px;
+  .whisper-hint {
+    display: block;
+    left: 14px;
+    right: 14px;
+    text-align: center;
+    top: 706px;
+    bottom: auto;
+    font-size: 11.8px;
+    color: rgba(28, 25, 22, 0.60);
   }
-
-  .modal-backdrop {
-    align-items: center;
-  }
-}
-
-/* Compact phone tuning (<= 430px): keep map clear, zero horizontal overflow */
-@media (max-width: 430px) {
-  .app.is-step7 .map-stage {
-    flex: 0 0 49%;
-  }
-
-  .charge-studio {
-    padding: 5px 10px;
-  }
-
-  .map-tools {
-    top: 48px;
-    right: 12px;
-  }
-
-  .map-tool-btn {
-    width: 32px;
-    height: 32px;
-  }
-
-  .tool-popover {
-    right: 50px;
-    width: 204px;
-  }
-
-  .panel-scroll {
-    padding: 8px 12px 6px;
-  }
-
-  .step-title {
-    font-size: 19px;
-    margin-bottom: 4px;
-  }
-
-  .step-body {
-    font-size: 13.5px;
-    line-height: 1.44;
-    margin-bottom: 6px;
-  }
-
-  .patten-quote {
-    padding: 6px 10px;
-    margin: 6px 0;
-  }
-
-  .patten-quote blockquote {
-    font-size: 12.5px;
-  }
-
-  .explore-block {
-    margin-top: 6px;
-    padding-top: 6px;
-  }
-
-  .explore-chip {
-    font-size: 11px;
-    padding: 3px 7px;
-  }
-
-  .btn {
-    padding: 0 9px;
-    font-size: 12.5px;
+  .dayline-hit {
+    left: 10px;
+    right: 10px;
+    bottom: 24px;
+    height: 76px;
   }
 }
