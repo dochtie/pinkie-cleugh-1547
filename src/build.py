@@ -33,8 +33,10 @@ def build() -> None:
     css = read_text(SRC / "styles.css")
     js_files = [
         "state.js",
+        "audio.js",
         "gl-terrain.js",
         "gl-figures.js",
+        "gl-effects.js",
         "ink-layer.js",
         "app.js",
     ]
@@ -89,19 +91,40 @@ def build() -> None:
   <canvas id="figuresCanvas" class="layer" aria-hidden="true"></canvas>
   <canvas id="overlayCanvas" class="layer" aria-hidden="true"></canvas>
 
+  <div id="beginVeil" class="begin-veil" role="region" aria-label="Opening: The Battle of Pinkie Cleugh">
+    <div class="begin-inner">
+      <p class="begin-subtitle">The Battle of Pinkie Cleugh · 10 September 1547</p>
+      <svg class="begin-stroke" viewBox="0 0 260 28" width="260" height="28" aria-hidden="true">
+        <path d="M12 16 C48 11, 86 21, 134 14 C178 8, 214 17, 248 12" fill="none" stroke="#1C1916" stroke-width="2.1" stroke-linecap="round"/>
+        <path d="M26 17.5 C78 13.5, 132 19, 192 12.5 C216 10.5, 234 13.2, 244 12.2" fill="none" stroke="#1C1916" stroke-width="0.85" stroke-opacity="0.45" stroke-linecap="round"/>
+      </svg>
+      <button id="btnBegin" class="begin-word" type="button">Begin</button>
+      <p class="begin-hint">Touch to begin with sound</p>
+    </div>
+  </div>
+
   <nav id="inkNav" class="ink-nav" aria-label="Map controls">
     <button id="btnPlay" class="ink-word" type="button" aria-pressed="false">▸ Play</button>
+    <button id="btnPrev" class="ink-word" type="button" aria-label="Previous step">← Prev</button>
+    <button id="btnNext" class="ink-word" type="button" aria-label="Next step">Next →</button>
     <button id="btnSound" class="ink-word" type="button" aria-pressed="false">Sound on</button>
     <button id="btnKnow" class="ink-word" type="button" aria-pressed="false">How do we know?</button>
-    <button id="btnContours" class="ink-word" type="button" aria-pressed="false">Contours</button>
+    <button id="btnMap" class="ink-word" type="button" aria-expanded="false" aria-controls="mapSubRow">Map</button>
+    <span id="mapSubRow" class="map-sub-row" hidden>
+      <button id="btnContours" class="ink-word" type="button" aria-pressed="false">Contours</button>
+      <button id="btnSplit" class="ink-word" type="button" aria-pressed="false" hidden>1547 / Today</button>
+    </span>
     <button id="btnResetView" class="ink-word" type="button" hidden>← Full map</button>
   </nav>
 
-  <div id="whisperHint" class="whisper-hint" aria-hidden="true">Hold anywhere to look closer, or scroll to zoom</div>
-  <div class="recon-note">Reconstruction: positions are a guess</div>
+  <div id="whisperHint" class="whisper-hint" aria-hidden="true">Hold anywhere to look closer, scroll to zoom, or drag the Day Line</div>
+  <div id="reconNote" class="recon-note">Reconstruction: positions are a guess</div>
 
-  <input id="daylineRange" class="dayline-hit" type="range" min="1" max="11" value="3" step="1"
-         aria-label="Day line: Battle of Pinkie Cleugh timeline (Step 3 of 11, 7 am)">
+  <input id="daylineRange" class="dayline-hit" type="range" min="0" max="404" value="0" step="0.5"
+         aria-label="Day line: Battle of Pinkie Cleugh timeline"
+         aria-valuetext="Step 1 of 11: Dawn, 6 am">
+
+  <div id="srCaption" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 </main>
 
 <script>
